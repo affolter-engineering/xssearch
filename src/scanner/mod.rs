@@ -394,8 +394,9 @@ fn extract_significant(payload: &str) -> Vec<String> {
     result
 }
 
+/// Generate a random hexadecimal string of the given length
 fn rand_hex(len: usize) -> String {
-    use rand::Rng;
-    let mut rng = rand::thread_rng();
-    (0..len).map(|_| format!("{:x}", rng.gen::<u8>() & 0xf)).collect()
+    use rand::RngExt;
+    let mut rng = rand::rng();
+    (0..len).map(|_| format!("{:x}", rng.random::<u8>() & 0xf)).collect()
 }
