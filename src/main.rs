@@ -14,16 +14,25 @@ use cli::Args;
 use scanner::Scanner;
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() {
     let args = Args::parse();
 
     if !args.no_banner {
         print_banner();
     }
 
+    if let Err(e) = run(args).await {
+        eprintln!("\n{} {}", "Error:".red().bold(), e);
+        for cause in e.chain().skip(1) {
+            eprintln!("  {} {}", "caused by:".dimmed(), cause);
+        }
+        std::process::exit(1);
+    }
+}
+
+async fn run(args: Args) -> anyhow::Result<()> {
     let scanner = Scanner::new(args).await?;
     scanner.run().await?;
-
     Ok(())
 }
 
