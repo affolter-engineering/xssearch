@@ -244,6 +244,7 @@ These sites are provided specifically for security tool testing. No authenticati
 | IBM Altoro Mutual | `http://demo.testfire.net/` | search parameter, feedback form |
 | HP WebInspect demo | `http://zero.webappsecurity.com/` | login form, search, account fields |
 | Google Gruyere | `https://google-gruyere.appspot.com/` | snippets, profile fields (requires instance URL) |
+| Google Firing Range | `https://public-firing-range.appspot.com/` | reflected, DOM, attribute, JS string, URL contexts |
 
 #### Acunetix test site
 
@@ -292,6 +293,50 @@ Start a personal instance first, then scan it:
 # The instance URL is displayed after clicking "Start" on the Gruyere homepage
 xssearch -u "https://google-gruyere.appspot.com/<instance-id>/feed.gtl" \
   --dom --crawl -v
+```
+
+#### Google Firing Range
+
+Purpose-built by Google to cover a wide matrix of XSS vulnerability classes. Each path exercises a distinct reflection context, making it useful for verifying context-aware payload selection.
+
+Reflected XSS in HTML body:
+
+```bash
+xssearch -u "https://public-firing-range.appspot.com/reflected/parameter/body?q=test"
+```
+
+Reflected XSS in an unquoted attribute:
+
+```bash
+xssearch -u "https://public-firing-range.appspot.com/reflected/parameter/attribute_unquoted?q=test"
+```
+
+Reflected XSS inside a single-quoted JavaScript string:
+
+```bash
+xssearch -u "https://public-firing-range.appspot.com/reflected/parameter/js_string_single_quotes?q=test" -v
+```
+
+DOM sink via `document.write`:
+
+```bash
+xssearch -u "https://public-firing-range.appspot.com/dom/toxicdom/document.write/value?q=test" --dom -v
+```
+
+DOM sink via `innerHTML`:
+
+```bash
+xssearch -u "https://public-firing-range.appspot.com/dom/toxicdom/innerHTML/value?q=test" --dom -v
+```
+
+Crawl all reflected and DOM paths at once:
+
+```bash
+xssearch -u "https://public-firing-range.appspot.com/" \
+  --crawl --crawl-depth 2 \
+  --dom \
+  --output-json firing-range-findings.json \
+  --output-md firing-range-report.md
 ```
 
 Public targets can be intermittently slow or offline. Use `--timeout 30` if requests are timing out.
