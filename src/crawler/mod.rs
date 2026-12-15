@@ -121,13 +121,18 @@ fn extract_targets(base_url: &str, html: &str) -> Vec<DiscoveredTarget> {
             let resolved_action = resolve_url(base_url, action).unwrap_or(base_url.to_string());
 
             let mut fields: Vec<(String, String)> = Vec::new();
-            if let Ok(input_sel) = Selector::parse("input, select, textarea") {
+            if let Ok(input_sel) = Selector::parse("input, select, textarea, button[name]") {
                 for input in form.select(&input_sel) {
                     let name = input.value().attr("name").unwrap_or("").to_string();
-                    let value = input.value().attr("value").unwrap_or("").to_string();
-                    if !name.is_empty() {
-                        fields.push((name, value));
+                    if name.is_empty() {
+                        continue;
                     }
+                    let input_type = input.value().attr("type").unwrap_or("text").to_ascii_lowercase();
+                    if matches!(input_type.as_str(), "submit" | "button" | "reset" | "image" | "file") {
+                        continue;
+                    }
+                    let value = input.value().attr("value").unwrap_or("").to_string();
+                    fields.push((name, value));
                 }
             }
 
